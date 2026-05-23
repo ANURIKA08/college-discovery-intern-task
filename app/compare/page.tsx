@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-// Notice we removed useState and useEffect!
+import { Suspense } from "react";
 import { College } from "../../src/types/college"; 
 
 const MOCK_COLLEGES: College[] = [
@@ -10,12 +10,11 @@ const MOCK_COLLEGES: College[] = [
   { id: "3", name: "Global Institute", location: "New York, NY", fees: 55000, rating: 4.5, tags: ["Business"] },
 ];
 
-export default function ComparePage() {
+// 1. We move the main logic into an inner component
+function CompareContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   
-  // CALCULATE ON THE FLY: 
-  // We read the URL and filter the array immediately during render.
   const idsParam = searchParams.get("ids");
   const idsArray = idsParam ? idsParam.split(",") : [];
   const comparedColleges = MOCK_COLLEGES.filter(c => idsArray.includes(c.id));
@@ -76,5 +75,14 @@ export default function ComparePage() {
         </table>
       </div>
     </main>
+  );
+}
+
+// 2. We wrap that inner component in a Suspense boundary for the default export
+export default function ComparePage() {
+  return (
+    <Suspense fallback={<div className="p-10 text-center">Loading comparison...</div>}>
+      <CompareContent />
+    </Suspense>
   );
 }
